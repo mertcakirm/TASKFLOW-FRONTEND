@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--font-app), system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --color-ok: var(--ok);
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7f4, #101411);
+  --surface: light-dark(#ffffff, #181d19);
+  --sunken: light-dark(#e9ede7, #232a25);
+  --line: light-dark(#d9dfd6, #2e3731);
+  --ink: light-dark(#18201a, #e7ece6);
+  --muted: light-dark(#58645a, #9aa79d);
+  --accent: light-dark(#1c6848, #74d3a4);
+  --accent-ink: light-dark(#ffffff, #0c1a12);
+  --danger: light-dark(#b3261e, #ff9d92);
+  --warn: light-dark(#8a5a00, #e9b95c);
+  --info: light-dark(#1f5fa8, #8dbdf5);
+  --ok: light-dark(#1c6848, #74d3a4);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  h1 {
+    @apply text-2xl font-semibold tracking-tight text-balance;
+  }
+  h2 {
+    @apply text-base font-semibold;
+  }
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+@layer components {
+  .input {
+    @apply min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted disabled:opacity-60 sm:text-sm;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  .link {
+    @apply font-medium text-accent underline-offset-4 hover:underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
