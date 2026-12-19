@@ -1,25 +1,55 @@
 'use client';
 
-import { langStore, useT, type Lang } from '@/lib/i18n';
-import { themeStore, useStore, type Theme } from '@/lib/store';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { langStore, useT } from '@/lib/i18n';
+import { themeStore, useStore } from '@/lib/store';
 
-const className = 'min-h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-sm';
+function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, ReactNode][]; onChange: (value: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-1 rounded-xl bg-sunken p-1">
+      {options.map(([key, name, content]) => (
+        <button
+          key={key}
+          type="button"
+          aria-label={name}
+          title={name}
+          aria-pressed={key === value}
+          onClick={() => onChange(key)}
+          className={`flex min-h-8 flex-1 items-center justify-center rounded-lg px-2 text-xs font-bold ${key === value ? 'bg-solid text-accent shadow-sm' : 'text-muted hover:text-ink'}`}
+        >
+          {content}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const icon = 'size-4';
 
 export function Preferences() {
   const t = useT();
   return (
     <div className="flex gap-2">
-      <select aria-label={t.common.theme} className={className} value={useStore(themeStore)} onChange={(event) => themeStore.set(event.target.value as Theme)}>
-        {Object.entries(t.theme).map(([theme, label]) => (
-          <option key={theme} value={theme}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <select aria-label={t.common.language} className={className} value={useStore(langStore)} onChange={(event) => langStore.set(event.target.value as Lang)}>
-        <option value="tr">Türkçe</option>
-        <option value="en">English</option>
-      </select>
+      <Segmented
+        label={t.common.theme}
+        value={useStore(themeStore)}
+        onChange={themeStore.set}
+        options={[
+          ['light', t.theme.light, <Sun key="light" aria-hidden className={icon} />],
+          ['dark', t.theme.dark, <Moon key="dark" aria-hidden className={icon} />],
+          ['system', t.theme.system, <Monitor key="system" aria-hidden className={icon} />],
+        ]}
+      />
+      <Segmented
+        label={t.common.language}
+        value={useStore(langStore)}
+        onChange={langStore.set}
+        options={[
+          ['tr', 'Türkçe', 'TR'],
+          ['en', 'English', 'EN'],
+        ]}
+      />
     </div>
   );
 }

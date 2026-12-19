@@ -8,7 +8,7 @@ import { useList, useMe, useSend } from '@/lib/queries';
 import type { Project, Task } from '@/lib/types';
 import { parseTags, withQuery } from '@/lib/utils';
 import { ConflictNote, useRecordForm } from './record-form';
-import { Button, Dialog, DueDate, ErrorNote, Field, Priority, StatusDot } from './ui';
+import { Avatar, Button, Dialog, DueDate, ErrorNote, Field, Priority, TaskStatusPill } from './ui';
 import { UserPicker, type Picked } from './user-picker';
 
 export const useTaskRights = () => {
@@ -30,61 +30,68 @@ export function TaskStatus({ task }: { task: Task }) {
   // Çakışmada kullanıcı güncel hali görsün diye liste tazelenir; istek kendiliğinden tekrarlanmaz
   const refresh = () => client.invalidateQueries({ queryKey: ['tasks'] });
   return (
-    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap">
-      <StatusDot status={task.status} />
-      {canChangeStatus ? (
-        <select
-          aria-label={`${t.field.status}: ${task.title}`}
-          className="min-h-8 rounded-md border border-line bg-surface px-1.5"
-          disabled={update.isPending}
-          value={update.isPending ? update.variables : task.status}
-          onChange={(event) => update.mutate(event.target.value as Task['status'], { onError: refresh })}
-        >
-          {Object.entries(t.taskStatus).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      ) : (
-        t.taskStatus[task.status]
-      )}
-    </span>
+    <TaskStatusPill
+      status={update.isPending ? update.variables : task.status}
+      label={`${t.field.status}: ${task.title}`}
+      disabled={update.isPending}
+      onChange={canChangeStatus ? (status) => update.mutate(status, { onError: refresh }) : undefined}
+    />
   );
 }
 
 export function Tags({ tags }: { tags: string[] }) {
   return tags.map((tag) => (
-    <Link key={tag} href={withQuery('/tasks', { tag })} className="rounded bg-sunken px-1.5 py-0.5 text-xs text-muted hover:text-ink">
-      {tag}
+    <Link key={tag} href={withQuery('/tasks', { tag })} className="rounded-full bg-sunken px-2 py-0.5 text-xs font-medium text-muted hover:text-ink">
+      #{tag}
     </Link>
   ));
 }
 
+// Geniş alanda sütunlu tablo, dar alanda alt alta satırlar; ölçü ekran değil listenin kendi genişliğidir
+const columns = '@3xl:grid-cols-[minmax(0,1fr)_10rem_6rem_8rem_9.5rem]';
+
 export function TaskList({ tasks, hideProject }: { tasks: Task[]; hideProject?: boolean }) {
   const t = useT();
   return (
-    <ul className="divide-y divide-line">
-      {tasks.map((task) => (
-        <li key={task.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link href={`/tasks/${task.id}`} className="min-w-0 font-medium break-words hover:underline">
-                {task.title}
-              </Link>
-              <Tags tags={task.tags} />
+    <div className="@container">
+      <div aria-hidden className={`hidden gap-4 border-b border-line px-5 py-2.5 text-xs font-semibold text-muted @3xl:grid ${columns}`}>
+        <span>{t.field.title}</span>
+        <span>{t.field.assignee}</span>
+        <span>{t.field.priority}</span>
+        <span>{t.field.dueDate}</span>
+        <span>{t.field.status}</span>
+      </div>
+      <ul className="divide-y divide-line">
+        {tasks.map((task) => (
+          <li key={task.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 px-5 py-3.5 hover:bg-sunken ${columns}`}>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Link href={`/tasks/${task.id}`} className="min-w-0 text-sm font-semibold break-words hover:text-accent">
+                  {task.title}
+                </Link>
+                <Tags tags={task.tags} />
+              </div>
+              {!hideProject && <p className="truncate text-xs text-muted">{task.Project.name}</p>}
             </div>
-            <p className="flex flex-wrap gap-x-3 text-xs text-muted">
-              {!hideProject && <span>{task.Project.name}</span>}
-              <span>{task.Assignee?.name ?? t.tasks.unassigned}</span>
+            <div className="@3xl:order-last">
+              <TaskStatus task={task} />
+            </div>
+            <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs @3xl:contents">
+              {task.Assignee ? (
+                <span className="flex min-w-0 items-center gap-2 font-medium">
+                  <Avatar name={task.Assignee.name} />
+                  <span className="truncate">{task.Assignee.name}</span>
+                </span>
+              ) : (
+                <span className="text-muted">{t.tasks.unassigned}</span>
+              )}
               <Priority priority={task.priority} />
-              {task.dueDate && <DueDate task={task}>{formatDay(task.dueDate)}</DueDate>}
-            </p>
-          </div>
-          <TaskStatus task={task} />
-        </li>
-      ))}
-    </ul>
+              {task.dueDate ? <DueDate task={task}>{formatDay(task.dueDate)}</DueDate> : <span className="text-muted">{t.tasks.noDue}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -164,7 +171,7 @@ export function TaskDialog({ task, project, onClose }: { task?: Task; project?: 
         <Field label={t.field.description} error={errors.description}>
           <textarea className="input" rows={4} maxLength={10000} value={form.description} onChange={(event) => set('description', event.target.value)} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label={t.field.status} error={errors.status}>
             <select className="input" value={form.status} onChange={(event) => set('status', event.target.value as Form['status'])}>
               {Object.entries(t.taskStatus).map(([value, label]) => (

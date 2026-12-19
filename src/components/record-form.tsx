@@ -69,7 +69,7 @@ export function ConflictNote({ conflicts }: { conflicts?: [string, unknown][] })
   const t = useT();
   if (!conflicts) return null;
   return (
-    <div role="alert" className="space-y-2 rounded-md border border-warn/50 px-3 py-2 text-sm">
+    <div role="alert" className="space-y-2 rounded-xl border border-warn/50 px-3.5 py-3 text-sm">
       <p className="font-medium text-warn">{t.conflict.title}</p>
       <p>{conflicts.length ? t.conflict.current : t.conflict.merged}</p>
       {conflicts.length > 0 && (

@@ -1,6 +1,7 @@
 'use client';
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
@@ -53,15 +54,16 @@ function Toasts() {
   const t = useT();
   const toasts = useToasts();
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:items-end">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-50 md:bottom-4 flex flex-col items-center gap-2 sm:items-end">
       {toasts.map(({ id, text, error }) => (
         <div
           key={id}
-          className={`panel pointer-events-auto flex max-w-md items-start gap-3 px-4 py-3 text-sm shadow-lg ${error ? 'text-danger' : ''}`}
+          className="panel-strong pointer-events-auto flex max-w-md items-start gap-3 px-4 py-3 text-sm font-medium"
         >
+          {error ? <CircleAlert aria-hidden className="size-5 shrink-0 text-danger" /> : <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />}
           <span>{text}</span>
-          <button type="button" aria-label={t.common.close} className="text-muted" onClick={() => dismissToast(id)}>
-            ✕
+          <button type="button" aria-label={t.common.close} className="mt-0.5 text-muted hover:text-ink" onClick={() => dismissToast(id)}>
+            <X aria-hidden className="size-4" />
           </button>
         </div>
       ))}

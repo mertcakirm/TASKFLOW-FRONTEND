@@ -1,8 +1,9 @@
 'use client';
 
+import { Mail, Send } from 'lucide-react';
 import { useState } from 'react';
 import { readForm } from '@/components/auth';
-import { Button, ConfirmButton, CopyButton, ErrorNote, Field, PageHeader, Pager, QueryView } from '@/components/ui';
+import { Button, ConfirmButton, CopyButton, ErrorNote, Field, PageHeader, Pager, Panel, QueryView } from '@/components/ui';
 import { fieldErrors, formatDateTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useList, useSend } from '@/lib/queries';
@@ -14,7 +15,7 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
   const { id, email, role, expiresAt } = invitation;
   const cancel = useSend(() => [`/invitations/${id}`, { method: 'DELETE' }], { invalidates: ['/invitations'], inline: true });
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
       <div className="min-w-0">
         <p className="truncate font-medium">{email}</p>
         <p className="text-xs text-muted">
@@ -38,10 +39,10 @@ export default function InvitationsPage() {
   const link = created?.token && `${window.location.origin}/register?token=${encodeURIComponent(created.token)}`;
   return (
     <>
-      <PageHeader title={t.nav.invitations} />
+      <PageHeader title={t.nav.invitations} hint={t.invitations.hint} />
       <div className="space-y-6">
-        <form className="panel space-y-4 p-4" onSubmit={(event) => invite.mutate(readForm<'email' | 'role'>(event))}>
-          <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
+        <form className="panel space-y-4 p-5" onSubmit={(event) => invite.mutate(readForm<'email' | 'role'>(event))}>
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
             <Field label={t.field.email} error={fieldErrors(invite.error).email}>
               <input name="email" type="email" className="input" required maxLength={255} autoComplete="off" />
             </Field>
@@ -52,6 +53,7 @@ export default function InvitationsPage() {
               </select>
             </Field>
             <Button type="submit" variant="primary" disabled={invite.isPending}>
+              <Send aria-hidden className="size-4" />
               {t.invitations.new}
             </Button>
           </div>
@@ -68,7 +70,7 @@ export default function InvitationsPage() {
             </div>
           )}
         </form>
-        <div className="panel">
+        <Panel title={t.invitations.pending} icon={<Mail aria-hidden />}>
           <QueryView query={query} empty={t.invitations.empty}>
             {(invitations, pagination) => (
               <>
@@ -81,7 +83,7 @@ export default function InvitationsPage() {
               </>
             )}
           </QueryView>
-        </div>
+        </Panel>
       </div>
     </>
   );

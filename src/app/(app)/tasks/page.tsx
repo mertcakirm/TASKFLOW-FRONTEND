@@ -1,9 +1,10 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { TaskDialog, TaskList } from '@/components/tasks';
-import { Button, FilterSelect, PageHeader, Pager, QueryView, SearchBox } from '@/components/ui';
+import { Button, FilterSelect, PageHeader, Pager, QueryView, SearchBox, Toolbar } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { useFilters, useList, useMe } from '@/lib/queries';
 import type { Project, Task } from '@/lib/types';
@@ -30,14 +31,15 @@ export default function TasksPage() {
   );
   return (
     <>
-      <PageHeader title={t.nav.tasks}>
+      <PageHeader title={t.nav.tasks} hint={t.tasks.hint}>
         {me.role === 'manager' && (
           <Button variant="primary" onClick={() => setCreating(true)}>
+            <Plus aria-hidden className="size-4" />
             {t.tasks.new}
           </Button>
         )}
       </PageHeader>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <Toolbar>
         <SearchBox label={t.common.search} value={search} onChange={(value) => setFilters({ search: value })} />
         <FilterSelect label={t.field.status} all={`${t.field.status}: ${t.common.all}`} value={status} options={t.taskStatus} onChange={(value) => setFilters({ status: value })} />
         <FilterSelect label={t.field.priority} all={`${t.field.priority}: ${t.common.all}`} value={priority} options={t.priority} onChange={(value) => setFilters({ priority: value })} />
@@ -51,8 +53,8 @@ export default function TasksPage() {
         {toggle(t.tasks.mine, assigneeId === me.id, { assigneeId: assigneeId === me.id ? undefined : me.id })}
         {toggle(t.tasks.overdueOnly, overdue === 'true', { overdue: overdue === 'true' ? undefined : 'true' })}
         {tag && toggle(`${t.tasks.tagFilter}: ${tag} ✕`, true, { tag: undefined })}
-      </div>
-      <div className="panel">
+      </Toolbar>
+      <div className="panel overflow-hidden">
         <QueryView query={query} empty={t.tasks.empty}>
           {(tasks, pagination) => (
             <>

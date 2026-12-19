@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthCard, NewPassword, readForm } from '@/components/auth';
 import { Button, ErrorNote, Field } from '@/components/ui';
@@ -24,7 +25,20 @@ export default function RegisterPage() {
     },
   );
   const errors = fieldErrors(register.error);
-  if (!token) return <AuthCard title={t.auth.register} hint={t.auth.missingToken}>{null}</AuthCard>;
+  const toLogin = (
+    <p className="text-center text-sm">
+      <Link href="/login" className="link">
+        {t.auth.toLogin}
+      </Link>
+    </p>
+  );
+  if (!token) {
+    return (
+      <AuthCard title={t.auth.register} hint={t.auth.missingToken}>
+        {toLogin}
+      </AuthCard>
+    );
+  }
   return (
     <AuthCard title={t.auth.register} hint={t.auth.registerHint}>
       <form className="space-y-4" onSubmit={(event) => register.mutate(readForm<'name' | 'password'>(event))}>
@@ -37,6 +51,7 @@ export default function RegisterPage() {
           {t.auth.registerAction}
         </Button>
       </form>
+      {toLogin}
     </AuthCard>
   );
 }

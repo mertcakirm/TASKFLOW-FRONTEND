@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n';
 import { useSend } from '@/lib/queries';
 import type { LoginResult } from '@/lib/types';
 import { passwordTooLong } from '@/lib/utils';
+import { Logo } from './logo';
 import { Preferences } from './preferences';
 import { Button, ErrorNote, Field } from './ui';
 
@@ -20,19 +21,21 @@ export const readForm = <K extends string>(event: FormEvent<HTMLFormElement>) =>
 export function AuthCard({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   const t = useT();
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-10">
-      <div>
-        <p className="text-lg font-semibold tracking-tight text-accent">TaskFlow</p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Logo />
         <p className="text-sm text-muted">{t.auth.tagline}</p>
       </div>
-      <div className="panel space-y-5 p-5">
-        <div className="space-y-1">
-          <h1 className="!text-xl">{title}</h1>
+      <div className="panel space-y-6 p-6 sm:p-8">
+        <div className="space-y-1.5">
+          <h1 className="!text-2xl">{title}</h1>
           {hint && <p className="text-sm text-muted">{hint}</p>}
         </div>
         {children}
       </div>
-      <Preferences />
+      <div className="mx-auto w-full max-w-60">
+        <Preferences />
+      </div>
     </main>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { Instrument_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
 import './globals.css';
 
-const font = Instrument_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-app' });
+const font = Plus_Jakarta_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-app' });
 
 export const metadata: Metadata = { title: 'TaskFlow', robots: { index: false } };
 

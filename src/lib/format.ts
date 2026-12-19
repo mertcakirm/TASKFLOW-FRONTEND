@@ -8,7 +8,8 @@ const date = (value: Date, options: Intl.DateTimeFormatOptions) =>
 export const formatDateTime = (iso: string) => date(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' });
 // Saatsiz 'YYYY-AA-GG' UTC sayılır; yerel gece yarısı alınmazsa batıdaki saat dilimlerinde bir gün geri kayar
 export const formatDay = (day: string) => date(new Date(`${day}T00:00`), { dateStyle: 'medium' });
-export const formatPercent = (value: number) => new Intl.NumberFormat(langStore.get(), { style: 'percent' }).format(value / 100);
+export const formatToday = () => date(new Date(), { dateStyle: 'full' });
+export const formatPercent = (value: number) => new Intl.NumberFormat(langStore.get(), { style: 'percent', maximumFractionDigits: 0 }).format(value / 100);
 export const formatSize = (bytes: number) =>
   new Intl.NumberFormat(langStore.get(), { maximumFractionDigits: 1 }).format(bytes / (bytes < 1048576 ? 1024 : 1048576)) +
   (bytes < 1048576 ? ' KB' : ' MB');

@@ -1,5 +1,6 @@
 'use client';
 
+import { FolderKanban, ListTodo, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Button, PageHeader, Pager, Panel, QueryView } from '@/components/ui';
 import { formatDateTime } from '@/lib/format';
@@ -16,7 +17,7 @@ function Item({ path, name, note, deletedAt }: { path: string; name: string; not
     onSuccess: () => showToast(t.trash.restored),
   });
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
+    <li className="flex items-center justify-between gap-3 px-5 py-3.5">
       <div className="min-w-0">
         <p className="font-medium break-words">{name}</p>
         <p className="text-xs text-muted">
@@ -25,6 +26,7 @@ function Item({ path, name, note, deletedAt }: { path: string; name: string; not
         </p>
       </div>
       <Button small disabled={restore.isPending} onClick={() => restore.mutate()}>
+        <RotateCcw aria-hidden className="size-3.5" />
         {t.common.restore}
       </Button>
     </li>
@@ -36,7 +38,7 @@ function Deleted({ kind }: { kind: 'projects' | 'tasks' }) {
   const [page, setPage] = useState(1);
   const query = useList<Project | Task>(withQuery(`/${kind}`, { deleted: true, page, sortBy: 'updatedAt' }));
   return (
-    <Panel title={t.nav[kind]}>
+    <Panel title={t.nav[kind]} icon={kind === 'projects' ? <FolderKanban aria-hidden /> : <ListTodo aria-hidden />}>
       <QueryView query={query} empty={t.trash.empty}>
         {(items, pagination) => (
           <>
@@ -63,11 +65,8 @@ export default function TrashPage() {
   const t = useT();
   return (
     <>
-      <PageHeader title={t.nav.trash} />
-      <p className="mb-6 text-sm text-muted">
-        {t.trash.hint} {t.trash.taskHint}
-      </p>
-      <div className="space-y-6">
+      <PageHeader title={t.nav.trash} hint={`${t.trash.hint} ${t.trash.taskHint}`} />
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <Deleted kind="projects" />
         <Deleted kind="tasks" />
       </div>

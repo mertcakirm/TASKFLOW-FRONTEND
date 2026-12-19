@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n';
 import { useDebounced, useList } from '@/lib/queries';
 import type { User } from '@/lib/types';
 import { withQuery } from '@/lib/utils';
-import { Button, QueryView } from './ui';
+import { Avatar, Button, QueryView } from './ui';
 
 export type Picked = { id: string; name: string };
 
@@ -33,8 +33,11 @@ export function UserPicker({
     return (
       <div className="space-y-1.5">
         <span className="block text-sm font-medium">{label}</span>
-        <div className="flex min-h-10 items-center justify-between gap-2 rounded-md border border-line px-3 text-sm">
-          <span className="truncate">{value.name}</span>
+        <div className="flex min-h-10 items-center justify-between gap-2 rounded-xl border border-line py-1 pr-1 pl-2 text-sm font-medium">
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar name={value.name} />
+            <span className="truncate">{value.name}</span>
+          </span>
           <Button small variant="ghost" onClick={() => onChange(null)}>
             {t.common.change}
           </Button>
@@ -58,7 +61,7 @@ export function UserPicker({
         />
       </label>
       {term && (
-        <div className="max-h-52 overflow-y-auto rounded-md border border-line">
+        <div className="max-h-52 overflow-y-auto rounded-xl border border-line">
           <QueryView query={query} empty={t.users.empty}>
             {(users) => (
               <ul>
@@ -67,14 +70,17 @@ export function UserPicker({
                     <button
                       type="button"
                       disabled={exclude.includes(id)}
-                      className="block w-full px-3 py-2 text-left text-sm hover:bg-sunken disabled:opacity-40"
+                      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-sunken disabled:opacity-40"
                       onClick={() => {
                         onChange({ id, name });
                         setSearch('');
                       }}
                     >
-                      <span className="block truncate font-medium">{name}</span>
-                      <span className="block truncate text-xs text-muted">{email}</span>
+                      <Avatar name={name} />
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{name}</span>
+                        <span className="block truncate text-xs text-muted">{email}</span>
+                      </span>
                     </button>
                   </li>
                 ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { KeyRound, ShieldCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { NewPassword, readForm } from '@/components/auth';
@@ -42,8 +43,8 @@ function ChangePassword() {
   });
   const errors = fieldErrors(change.error);
   return (
-    <Panel title={t.settings.password}>
-      <form key={formKey} className="max-w-sm space-y-4 p-4" onSubmit={(event) => change.mutate(readForm<'oldPassword' | 'newPassword'>(event))}>
+    <Panel title={t.settings.password} icon={<KeyRound aria-hidden />}>
+      <form key={formKey} className="space-y-4 p-5" onSubmit={(event) => change.mutate(readForm<'oldPassword' | 'newPassword'>(event))}>
         <p className="text-sm text-muted">{t.settings.passwordHint}</p>
         <PasswordInput name="oldPassword" label={t.settings.oldPassword} error={errors.oldPassword} />
         <NewPassword name="newPassword" label={t.settings.newPassword} error={errors.newPassword} />
@@ -60,10 +61,10 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
   const t = useT();
   const [confirmed, setConfirmed] = useState(false);
   return (
-    <div className="max-w-md space-y-4 p-4">
+    <div className="space-y-4 p-5">
       <h3 className="font-semibold">{t.settings.recovery}</h3>
       <p className="text-sm text-muted">{t.settings.recoveryHint}</p>
-      <ul className="grid grid-cols-1 gap-1 rounded-md bg-sunken p-3 font-mono text-sm sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-1 rounded-xl bg-sunken p-3 font-mono text-sm sm:grid-cols-2">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}
@@ -103,7 +104,7 @@ function TwoFactor() {
   if (totpEnabledAt) {
     const errors = fieldErrors(disable.error);
     return (
-      <form key="disable" className="max-w-sm space-y-4 p-4" onSubmit={(event) => disable.mutate(readForm<'password' | 'code'>(event))}>
+      <form key="disable" className="space-y-4 p-5" onSubmit={(event) => disable.mutate(readForm<'password' | 'code'>(event))}>
         <p className="text-sm text-muted">{t.settings.twoFactorOn(formatDateTime(totpEnabledAt))}</p>
         <PasswordInput name="password" label={t.field.password} error={errors.password} />
         <CodeInput error={errors.code} />
@@ -116,10 +117,10 @@ function TwoFactor() {
   }
   if (setup.data) {
     return (
-      <form key="enable" className="max-w-sm space-y-4 p-4" onSubmit={(event) => enable.mutate(readForm<'code'>(event))}>
+      <form key="enable" className="space-y-4 p-5" onSubmit={(event) => enable.mutate(readForm<'code'>(event))}>
         <p className="text-sm">{t.settings.scan}</p>
         {/* Koyu temada da okunabilmesi için zemin hep beyaz */}
-        <div className="w-fit rounded-md bg-white p-3">
+        <div className="w-fit rounded-xl bg-white p-3">
           <QRCodeSVG value={setup.data.otpauthUrl} size={176} title={t.settings.qr} />
         </div>
         <p className="text-sm text-muted">
@@ -134,7 +135,7 @@ function TwoFactor() {
     );
   }
   return (
-    <form key="setup" className="max-w-sm space-y-4 p-4" onSubmit={(event) => setup.mutate(readForm<'password'>(event))}>
+    <form key="setup" className="space-y-4 p-5" onSubmit={(event) => setup.mutate(readForm<'password'>(event))}>
       <p className="text-sm text-muted">{t.settings.twoFactorOff}</p>
       <PasswordInput name="password" label={t.field.password} error={fieldErrors(setup.error).password} />
       <ErrorNote error={setup.error} />
@@ -150,12 +151,9 @@ export default function SettingsPage() {
   const me = useMe();
   return (
     <>
-      <PageHeader title={t.nav.settings} />
-      <div className="space-y-6">
-        <p className="text-sm text-muted">
-          {me.name} · {me.email} · {t.role[me.role]}
-        </p>
-        <Panel title={t.settings.twoFactor}>
+      <PageHeader title={t.nav.settings} hint={`${me.name} · ${me.email} · ${t.role[me.role]}`} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <Panel title={t.settings.twoFactor} icon={<ShieldCheck aria-hidden />}>
           <TwoFactor />
         </Panel>
         <ChangePassword />

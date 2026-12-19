@@ -1,10 +1,11 @@
 'use client';
 
+import { ListTodo, Pencil, Plus, UserPlus, Users } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ProjectDialog, TransferButton } from '@/components/projects';
 import { TaskDialog, TaskList } from '@/components/tasks';
-import { Button, ConfirmButton, Dialog, ErrorNote, FilterSelect, PageHeader, Pager, Panel, ProjectStatus, QueryView } from '@/components/ui';
+import { Avatar, Button, ConfirmButton, Dialog, ErrorNote, FilterSelect, PageHeader, Pager, Panel, ProjectStatus, QueryView } from '@/components/ui';
 import { UserPicker } from '@/components/user-picker';
 import { useT } from '@/lib/i18n';
 import { useApi, useList, useMe, useSend } from '@/lib/queries';
@@ -19,8 +20,9 @@ function Member({ member, canRemove }: { member: MemberDetail; canRemove: boolea
     inline: true,
   });
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <div className="min-w-0 text-sm">
+    <li className="flex items-center gap-3 px-5 py-3">
+      <Avatar name={User.name} />
+      <div className="min-w-0 flex-1 text-sm">
         <p className="truncate font-medium">{User.name}</p>
         <p className="truncate text-xs text-muted">{User.email}</p>
       </div>
@@ -77,6 +79,7 @@ export default function ProjectPage() {
               {isOwner && (
                 <>
                   <Button small onClick={() => setDialog('edit')}>
+                    <Pencil aria-hidden className="size-3.5" />
                     {t.common.edit}
                   </Button>
                   <TransferButton project={project} onDone={() => router.replace('/projects')} />
@@ -84,25 +87,29 @@ export default function ProjectPage() {
                 </>
               )}
             </PageHeader>
-            <div className="mb-6 space-y-3">
+            <div className="panel mb-6 space-y-4 p-5">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
                 <ProjectStatus status={project.status} />
-                <span className="text-muted">
-                  {t.field.owner}: <span className="text-ink">{project.Owner.name}</span>
+                <span className="flex items-center gap-2 text-muted">
+                  {t.field.owner}:
+                  <Avatar name={project.Owner.name} />
+                  <span className="font-medium text-ink">{project.Owner.name}</span>
                 </span>
               </div>
               <p className={`max-w-prose text-sm break-words whitespace-pre-wrap ${project.description ? '' : 'text-muted'}`}>
                 {project.description || t.projects.noDescription}
               </p>
             </div>
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
               <Panel
                 title={t.nav.tasks}
+                icon={<ListTodo aria-hidden />}
                 action={
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <FilterSelect label={t.field.status} all={t.common.all} value={filter.status} options={t.taskStatus} onChange={(status) => setFilter({ page: 1, status })} />
                     {isOwner && (
                       <Button variant="primary" onClick={() => setDialog('task')}>
+                        <Plus aria-hidden className="size-4" />
                         {t.tasks.new}
                       </Button>
                     )}
@@ -120,9 +127,11 @@ export default function ProjectPage() {
               </Panel>
               <Panel
                 title={t.projects.members}
+                icon={<Users aria-hidden />}
                 action={
                   isOwner && (
                     <Button small onClick={() => setDialog('member')}>
+                      <UserPlus aria-hidden className="size-3.5" />
                       {t.common.add}
                     </Button>
                   )

@@ -1,11 +1,12 @@
 'use client';
 
+import { AlignLeft, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Comments, Files, History } from '@/components/task-activity';
 import { Tags, TaskDialog, TaskStatus, useTaskRights } from '@/components/tasks';
-import { Button, ConfirmButton, DueDate, PageHeader, Priority, QueryView } from '@/components/ui';
+import { Avatar, Button, ConfirmButton, DueDate, PageHeader, Panel, Priority, QueryView } from '@/components/ui';
 import { formatDateTime, formatDay } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useApi, useSend } from '@/lib/queries';
@@ -13,9 +14,9 @@ import type { Task } from '@/lib/types';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="space-y-0.5">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm break-words">{children}</dd>
+    <div className="flex min-h-9 items-center gap-3 text-sm">
+      <dt className="w-28 shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 font-medium break-words">{children}</dd>
     </div>
   );
 }
@@ -42,21 +43,24 @@ export default function TaskPage() {
             {rights(task).isOwner && (
               <>
                 <Button small onClick={() => setEditing(true)}>
+                  <Pencil aria-hidden className="size-3.5" />
                   {t.common.edit}
                 </Button>
                 <ConfirmButton label={t.common.delete} title={t.tasks.delete} message={t.tasks.deleteConfirm} mutation={remove} />
               </>
             )}
           </PageHeader>
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
             <div className="space-y-6">
-              <p className={`text-sm leading-relaxed break-words whitespace-pre-wrap ${task.description ? '' : 'text-muted'}`}>
-                {task.description || t.tasks.noDescription}
-              </p>
+              <Panel title={t.field.description} icon={<AlignLeft aria-hidden />}>
+                <p className={`p-5 text-sm leading-relaxed break-words whitespace-pre-wrap ${task.description ? '' : 'text-muted'}`}>
+                  {task.description || t.tasks.noDescription}
+                </p>
+              </Panel>
               <Comments taskId={task.id} />
             </div>
             <div className="space-y-6">
-              <dl className="panel grid grid-cols-2 gap-4 p-4">
+              <dl className="panel space-y-1 p-5">
                 <Detail label={t.field.status}>
                   <TaskStatus task={task} />
                 </Detail>
@@ -68,19 +72,26 @@ export default function TaskPage() {
                     {task.Project.name}
                   </Link>
                 </Detail>
-                <Detail label={t.field.assignee}>{task.Assignee?.name ?? t.tasks.unassigned}</Detail>
+                <Detail label={t.field.assignee}>
+                  {task.Assignee ? (
+                    <span className="flex items-center gap-2">
+                      <Avatar name={task.Assignee.name} />
+                      {task.Assignee.name}
+                    </span>
+                  ) : (
+                    t.tasks.unassigned
+                  )}
+                </Detail>
                 <Detail label={t.field.dueDate}>
                   {task.dueDate ? <DueDate task={task}>{formatDay(task.dueDate)}</DueDate> : t.tasks.noDue}
                 </Detail>
                 <Detail label={t.field.updatedAt}>{formatDateTime(task.updatedAt)}</Detail>
                 {task.tags.length > 0 && (
-                  <div className="col-span-2">
                     <Detail label={t.field.tags}>
                       <span className="flex flex-wrap gap-1">
                         <Tags tags={task.tags} />
                       </span>
                     </Detail>
-                  </div>
                 )}
               </dl>
               <Files task={task} />

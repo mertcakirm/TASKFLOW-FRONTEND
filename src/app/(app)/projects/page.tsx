@@ -1,14 +1,15 @@
 'use client';
 
+import { FolderKanban, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ProjectDialog } from '@/components/projects';
-import { Button, FilterSelect, PageHeader, Pager, ProjectStatus, QueryView, SearchBox } from '@/components/ui';
-import { formatDateTime } from '@/lib/format';
+import { Button, FilterSelect, PageHeader, Pager, Progress, ProjectStatus, QueryView, SearchBox, Toolbar } from '@/components/ui';
+import { formatDateTime, formatPercent } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useFilters, useList, useMe } from '@/lib/queries';
-import type { Project } from '@/lib/types';
+import type { Project, ProjectProgress } from '@/lib/types';
 import { withQuery } from '@/lib/utils';
 
 export default function ProjectsPage() {
@@ -17,17 +18,22 @@ export default function ProjectsPage() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [{ page, status, search, sortBy = 'createdAt' }, setFilters] = useFilters();
-  const query = useList<Project>(withQuery('/projects', { page, status, search, sortBy, sortOrder: sortBy === 'name' ? 'asc' : 'desc' }));
+  const params = { page, limit: 12, status, search, sortBy, sortOrder: sortBy === 'name' ? 'asc' : 'desc' };
+  const query = useList<Project>(withQuery('/projects', params));
+  // Aynı süzgeçle aynı projelerin ilerlemesi; gecikse de kartlar beklemez
+  const progress = useList<ProjectProgress>(withQuery('/summary/projects', params));
+  const progressOf = new Map((progress.data?.data ?? []).map((item) => [item.id, item]));
   return (
     <>
-      <PageHeader title={t.nav.projects}>
+      <PageHeader title={t.nav.projects} hint={t.projects.hint}>
         {me.role === 'manager' && (
           <Button variant="primary" onClick={() => setCreating(true)}>
+            <Plus aria-hidden className="size-4" />
             {t.projects.new}
           </Button>
         )}
       </PageHeader>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <Toolbar>
         <SearchBox label={t.common.search} value={search} onChange={(value) => setFilters({ search: value })} />
         <FilterSelect label={t.field.status} all={`${t.field.status}: ${t.common.all}`} value={status} options={t.projectStatus} onChange={(value) => setFilters({ status: value })} />
         <FilterSelect
@@ -36,32 +42,50 @@ export default function ProjectsPage() {
           options={{ createdAt: t.field.createdAt, updatedAt: t.field.updatedAt, name: t.field.name }}
           onChange={(value) => setFilters({ sortBy: value })}
         />
-      </div>
-      <div className="panel">
-        <QueryView query={query} empty={t.projects.empty}>
-          {(projects, pagination) => (
-            <>
-              <ul className="divide-y divide-line">
-                {projects.map(({ id, name, description, status, updatedAt }) => (
-                  <li key={id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-                    <div className="min-w-0 flex-1">
-                      <Link href={`/projects/${id}`} className="font-medium break-words hover:underline">
-                        {name}
-                      </Link>
-                      {description && <p className="line-clamp-1 text-sm text-muted">{description}</p>}
-                    </div>
-                    <span className="text-xs text-muted">{formatDateTime(updatedAt)}</span>
-                    <span className="sm:w-32">
-                      <ProjectStatus status={status} />
-                    </span>
+      </Toolbar>
+      <QueryView query={query} empty={t.projects.empty}>
+        {(projects, pagination) => (
+          <div className="space-y-4">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {projects.map(({ id, name, description, status, updatedAt }) => {
+                const item = progressOf.get(id);
+                return (
+                  <li key={id}>
+                    <Link href={`/projects/${id}`} className="panel flex h-full flex-col gap-4 p-5 hover:border-accent/50">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="tint flex size-10 items-center justify-center rounded-xl text-accent">
+                          <FolderKanban aria-hidden className="size-5" />
+                        </span>
+                        <ProjectStatus status={status} />
+                      </span>
+                      <span className="flex-1 space-y-1">
+                        <span className="block font-semibold break-words">{name}</span>
+                        <span className="line-clamp-2 text-sm text-muted">{description || t.projects.noDescription}</span>
+                      </span>
+                      <span className="space-y-2">
+                        <span className="flex min-h-4 justify-between gap-3 text-xs text-muted">
+                          {item && (
+                            <>
+                              <span>{t.overview.done(item.completed, item.total)}</span>
+                              <span className="font-semibold text-ink tabular-nums">{formatPercent(item.progress)}</span>
+                            </>
+                          )}
+                        </span>
+                        <Progress value={item?.progress ?? 0} label={name} />
+                      </span>
+                      <span className="flex justify-between gap-3 text-xs text-muted">
+                        {formatDateTime(updatedAt)}
+                        {item && item.overdue > 0 && <span className="font-semibold text-danger">{t.overview.overdueCount(item.overdue)}</span>}
+                      </span>
+                    </Link>
                   </li>
-                ))}
-              </ul>
-              <Pager pagination={pagination} onPage={(page) => setFilters({ page })} />
-            </>
-          )}
-        </QueryView>
-      </div>
+                );
+              })}
+            </ul>
+            <Pager pagination={pagination} onPage={(page) => setFilters({ page })} />
+          </div>
+        )}
+      </QueryView>
       {creating && (
         <ProjectDialog
           onClose={(saved) => {
